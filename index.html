@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SYSTEM CELLS — Dead Cells × ระบบทางเทคโนโลยี ม.1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- TITLE SCREEN -->
+  <section id="titleScreen" class="overlay-screen">
+    <div class="title-card">
+      <div class="title-badge">การออกแบบและเทคโนโลยี ม.1 • ACTION ROGUELITE</div>
+      <h1 class="title-logo">SYSTEM CELLS</h1>
+      <p class="title-sub">ผจญภัยวงจรต้องสาป: พิชิต 4 ด่านระบบทางเทคโนโลยี</p>
+
+      <div class="title-pillars">
+        <span class="pillar in">⚡ ตัวป้อน (Input)</span>
+        <span class="pillar pr">⚙ กระบวนการ (Process)</span>
+        <span class="pillar ou">✦ ผลผลิต (Output)</span>
+        <span class="pillar fb">↺ ข้อมูลย้อนกลับ (Feedback)</span>
+      </div>
+
+      <div class="title-actions">
+        <button id="btnStartNormal" class="btn-primary">⚔ เริ่มเกม (ปกติ ม.1)</button>
+        <button id="btnStartHard" class="btn-danger">🔥 โหมดท้าทาย</button>
+        <button id="btnOpenCodexTitle" class="btn-secondary">📖 คู่มือระบบ ม.1</button>
+      </div>
+
+      <div class="controls-grid">
+        <div><kbd>A</kbd><kbd>D</kbd> เคลื่อนที่</div>
+        <div><kbd>Space</kbd>/<kbd>W</kbd> กระโดด 2 จังหวะ &amp; ไต่กำแพง</div>
+        <div><kbd>J</kbd>/<kbd>Z</kbd>/คลิกซ้าย ฟันคอมโบ 3 จังหวะ</div>
+        <div><kbd>Shift</kbd>/<kbd>K</kbd> กลิ้งหลบ (อมตะชั่วคราว)</div>
+        <div><kbd>U</kbd>/<kbd>X</kbd>/คลิกขวา โล่ปัดป้อง / อาวุธรอง</div>
+        <div><kbd>S</kbd>+<kbd>J</kbd> กลางอากาศ พุ่งฟาดพื้น</div>
+        <div><kbd>R</kbd> ขวดฟื้นฟูพลังงาน</div>
+        <div><kbd>E</kbd> เปิดคัมภีร์ระบบ / ประตูวาร์ป</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- IN-GAME HUD -->
+  <div id="hud" class="hud hidden">
+    <div class="hud-top-left">
+      <div class="hp-bar-wrap">
+        <div id="hudHpFill" class="hp-fill" style="width:100%"></div>
+        <div id="hudHpText" class="hp-text">120 / 120</div>
+      </div>
+      <div class="hud-row">
+        <div class="hud-chip cells">◆ <span id="hudCells">0</span></div>
+        <div class="hud-chip flask">🧪 [R] <span id="hudFlask">2</span></div>
+        <div class="hud-chip stat-in">⚡ <span id="hudStatsIn">1</span></div>
+        <div class="hud-chip stat-pr">⚙ <span id="hudStatsPr">1</span></div>
+        <div class="hud-chip stat-fb">↺ <span id="hudStatsFb">1</span></div>
+      </div>
+      <div class="sec-weapon-box">
+        <span id="hudSecIcon">🛡</span>
+        <span id="hudSecName">โล่เซนเซอร์</span>
+        <span style="color:#94a3b8;font-size:11px">[U]</span>
+        <span id="hudSecCd" class="sec-cd">READY</span>
+      </div>
+    </div>
+
+    <div class="hud-top-right">
+      <div id="hudBiome" class="hud-biome">1/4 คุกใต้ดินแห่งตัวป้อน</div>
+      <button id="btnOpenCodexHud" class="hud-icon-btn" title="คู่มือระบบ [Tab]">📖 คู่มือ</button>
+      <button id="btnMute" class="hud-icon-btn" title="เปิด/ปิดเสียง [M]">🔊</button>
+    </div>
+
+    <div id="hudCombo" class="hud-combo hidden"></div>
+
+    <div id="biomeBanner" class="biome-banner hidden">
+      <div id="bannerTitle" class="banner-title"></div>
+      <div id="bannerSub" class="banner-sub"></div>
+    </div>
+
+    <div id="bossBarWrap" class="boss-bar-wrap hidden">
+      <div id="bossName" class="boss-name">ARCHON CORE</div>
+      <div class="boss-hp-track">
+        <div id="bossHpFill" class="boss-hp-fill" style="width:100%"></div>
+      </div>
+    </div>
+
+    <!-- Mobile / Touch Controls -->
+    <div class="touch-controls">
+      <div class="tc-group">
+        <button id="tcLeft" class="tc-btn">◀</button>
+        <button id="tcRight" class="tc-btn">▶</button>
+      </div>
+      <div class="tc-group">
+        <button id="tcUse" class="tc-btn">E</button>
+        <button id="tcRoll" class="tc-btn">💨</button>
+        <button id="tcSec" class="tc-btn">🛡</button>
+        <button id="tcAtk" class="tc-btn">⚔</button>
+        <button id="tcJump" class="tc-btn">▲</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ / SYSTEM SCROLL / GATE / BOSS OVERLOAD MODAL -->
+  <div id="quizModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div id="quizTitle" class="modal-title">คัมภีร์ระบบทางเทคโนโลยี ม.1</div>
+        <div id="quizTag" class="modal-tag">⚡ ตัวป้อน (Input)</div>
+      </div>
+      <div class="quiz-sys-head">
+        <span id="quizSysIcon" class="quiz-sys-icon">🍚</span>
+        <span id="quizSysName">หม้อหุงข้าวไฟฟ้า</span>
+      </div>
+      <div id="quizDiagram" class="quiz-diagram"></div>
+      <div id="quizQuestion" class="quiz-question"></div>
+      <div id="quizChoices" class="quiz-choices"></div>
+      <div id="quizFeedback" class="quiz-feedback hidden"></div>
+      <div id="quizUpgrades" class="hidden"></div>
+    </div>
+  </div>
+
+  <!-- COLLECTOR'S PASSAGE (SHOP BETWEEN BIOMES) -->
+  <div id="shopModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-title">ห้องนักสะสมเซลล์ (Collector's Passage)</div>
+        <div class="modal-tag" style="color:#38bdf8;border-color:#38bdf8">เซลล์ที่มี: ◆ <span id="shopCells">0</span></div>
+      </div>
+      <p style="color:#cbd5e1;font-size:15px">
+        ด่านถัดไป: <b id="shopNextName" style="color:#fde68a"></b> — ใช้เซลล์เทคโนโลยีอัปเกรดก่อนลุยต่อ!
+      </p>
+      <div id="shopItems" class="shop-grid"></div>
+      <button id="btnNextBiome" class="btn-primary" style="width:100%">ลุยด่านถัดไป ➜</button>
+    </div>
+  </div>
+
+  <!-- CODEX (SYSTEM GUIDE M.1) -->
+  <div id="codexModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:920px">
+      <div class="modal-head">
+        <div class="modal-title">📖 สารานุกรมระบบทางเทคโนโลยี ม.1 (สสวท.)</div>
+        <button id="btnCloseCodex" class="btn-secondary" style="padding:7px 14px;font-size:14px">ปิด [Esc]</button>
+      </div>
+      <p style="color:#cbd5e1;font-size:14px;margin-bottom:10px">
+        <b>หลักจำง่าย:</b>
+        <span style="color:#38bdf8">ตัวป้อน (Input)</span> →
+        <span style="color:#f59e0b">กระบวนการ (Process)</span> →
+        <span style="color:#10b981">ผลผลิต (Output)</span>
+        และอาจมี <span style="color:#e879f9">ข้อมูลย้อนกลับ (Feedback)</span> เพื่อควบคุมการทำงาน (ระบบปิด)
+      </p>
+      <div id="codexGrid" class="codex-grid"></div>
+    </div>
+  </div>
+
+  <!-- PAUSE MODAL -->
+  <div id="pauseModal" class="modal-backdrop hidden">
+    <div class="modal-box narrow">
+      <h2 class="modal-title" style="margin-bottom:18px">พักการผจญภัย (PAUSED)</h2>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <button id="btnResume" class="btn-primary">เล่นต่อ [Esc]</button>
+        <button id="btnRestartPause" class="btn-secondary">เริ่มรอบใหม่</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- END RUN / LEARNING REPORT MODAL -->
+  <div id="endModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div id="endTitle" class="modal-title">สรุปผลการเรียนรู้</div>
+        <div class="end-rank-wrap">
+          <span style="font-size:12px;color:#94a3b8">ระดับคะแนน</span>
+          <span id="endRank" class="end-rank">A</span>
+        </div>
+      </div>
+      <div id="endStats" class="end-stats-grid"></div>
+      <h3 style="font-family:var(--font-display);font-size:15px;color:#fde68a;margin:12px 0 8px">ความเชี่ยวชาญแยกตามองค์ประกอบระบบ ม.1</h3>
+      <div id="endMastery"></div>
+      <h3 style="font-family:var(--font-display);font-size:15px;color:#fda4af;margin:12px 0 6px">ทบทวนข้อที่ตอบผิด</h3>
+      <div id="endMissed" class="missed-box"></div>
+      <div style="display:flex;gap:10px;margin-top:18px">
+        <button id="btnRetry" class="btn-primary" style="flex:1">⚔ เล่นรอบใหม่ (New Run)</button>
+        <button id="btnBackTitle" class="btn-secondary">กลับหน้าแรก</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
